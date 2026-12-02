@@ -16,6 +16,7 @@ import HelpCentre from './pages/HelpCentre';
 import TableBanking from './pages/TableBanking';
 import Billing from './pages/Billing';
 import Profile from './pages/Profile';
+import Contributions from './pages/Contributions';
 
 function App() {
   const [session, setSession] = useState<Session | null>(null);
@@ -387,6 +388,11 @@ function App() {
         <Route path="/profile" element={
           <Layout>
             <Profile />
+          </Layout>
+        } />
+        <Route path="/contributions" element={
+          <Layout>
+            <Contributions />
           </Layout>
         } />
         <Route path="/settings" element={
