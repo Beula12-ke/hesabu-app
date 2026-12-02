@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
-import { Download, Printer, Search, FileText } from 'lucide-react';
+import { Download, Printer } from 'lucide-react';
 
 export default function Reports() {
   const [transactions, setTransactions] = useState<any[]>([]);

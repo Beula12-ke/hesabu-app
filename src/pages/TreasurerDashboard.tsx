@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { ArrowUpRight, Download, FileText, CheckCircle2, RefreshCw, AlertTriangle, Play, Loader2, XCircle } from 'lucide-react';
+import { ArrowUpRight, Download, FileText, CheckCircle2, RefreshCw, AlertTriangle, Play, Loader2 } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { supabase } from '../lib/supabase';
 import ContributionModal from '../components/ContributionModal';
@@ -16,7 +16,6 @@ export default function TreasurerDashboard() {
   const [transactions, setTransactions] = useState<any[]>([]);
   const [pendingLoans, setPendingLoans] = useState<any[]>([]);
   const [pendingApprovals, setPendingApprovals] = useState<any[]>([]);
-  const [orgId, setOrgId] = useState<string | null>(null);
   const [barData, setBarData] = useState<any[]>([]);
 
   const fetchDashboardData = async () => {
@@ -28,7 +27,6 @@ export default function TreasurerDashboard() {
       // 1. Get Org ID
       const { data: memberData } = await supabase.from('memberships').select('organization_id').eq('user_id', user.id).single();
       if (!memberData) return;
-      setOrgId(memberData.organization_id);
 
       // 1. Fetch Balances (Only calculates POSTED entries now)
       const [savingsRes, cashRes, loansRes, membersRes] = await Promise.all([

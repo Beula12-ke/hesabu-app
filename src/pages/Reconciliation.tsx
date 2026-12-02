@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
-import { Search, Download, RefreshCw, AlertTriangle, CheckCircle2, XCircle } from 'lucide-react';
+import { Search, Download, RefreshCw } from 'lucide-react';
 import MatchMpesaModal from '../components/MatchMpesaModal';
 
 export default function Reconciliation() {

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
-import { Calculator, FileText, CheckCircle2, AlertCircle, Clock } from 'lucide-react';
+import { Calculator, FileText, CheckCircle2, AlertCircle } from 'lucide-react';
 
 export default function Loans() {
   // Calculator States
