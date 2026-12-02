@@ -153,6 +153,40 @@ export default function TreasurerDashboard() {
     }
   };
 
+  const handleExportCSV = () => {
+    if (transactions.length === 0) {
+      alert("No transactions to export.");
+      return;
+    }
+
+    // 1. Create the CSV Headers
+    const headers = ["Date", "Description", "Amount (KSh)", "Status"];
+    
+    // 2. Map through the transactions
+    const csvData = transactions.map(tx => {
+      const amount = tx.ledger_lines.reduce((sum: number, line: any) => sum + (line.debit || 0), 0);
+      return [
+        new Date(tx.date).toLocaleDateString(),
+        `"${tx.description}"`, // Wrap in quotes to handle commas
+        amount,
+        tx.status
+      ].join(",");
+    });
+
+    // 3. Combine headers and data
+    const csvContent = [headers.join(","), ...csvData].join("\n");
+
+    // 4. Create a Blob and trigger download
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.setAttribute("download", `HESABU_Report_${new Date().toISOString().split('T')[0]}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   if (loading) {
     return <div className="flex h-full items-center justify-center text-royal"><Loader2 className="animate-spin" size={40} /></div>;
   }
@@ -180,7 +214,7 @@ export default function TreasurerDashboard() {
           <button className="flex items-center gap-2 bg-white border border-gray-200 px-4 py-2 rounded-lg text-sm font-medium text-navy hover:bg-gray-50">
             Dec 1, 2026 – Dec 31, 2026
           </button>
-          <button className="flex items-center gap-2 bg-royal text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition">
+          <button onClick={handleExportCSV} className="flex items-center gap-2 bg-royal text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition">
             <Download size={16} /> Export Report
           </button>
         </div>

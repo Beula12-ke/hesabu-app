@@ -15,6 +15,7 @@ import MerryGoRound from './pages/MerryGoRound';
 import HelpCentre from './pages/HelpCentre';
 import TableBanking from './pages/TableBanking';
 import Billing from './pages/Billing';
+import Profile from './pages/Profile';
 
 function App() {
   const [session, setSession] = useState<Session | null>(null);
@@ -381,6 +382,11 @@ function App() {
             ) : (
               <Navigate to="/" replace />
             )}
+          </Layout>
+        } />
+        <Route path="/profile" element={
+          <Layout>
+            <Profile />
           </Layout>
         } />
         <Route path="/settings" element={
