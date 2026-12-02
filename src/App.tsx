@@ -18,6 +18,7 @@ import Billing from './pages/Billing';
 import Profile from './pages/Profile';
 import Contributions from './pages/Contributions';
 import Savings from './pages/Savings';
+import Meetings from './pages/Meetings';
 
 function App() {
   const [session, setSession] = useState<Session | null>(null);
@@ -399,6 +400,11 @@ function App() {
         <Route path="/savings" element={
           <Layout>
             <Savings />
+          </Layout>
+        } />
+        <Route path="/meetings" element={
+          <Layout>
+            <Meetings />
           </Layout>
         } />
         <Route path="/settings" element={

@@ -749,3 +749,26 @@ create policy "Owners can update subscriptions"
 create policy "Org members can insert subscriptions"
   on subscriptions for insert
   with check (shares_organization_with(auth.uid(), organization_id));
+
+-- Meetings table
+create table meetings (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid references organizations(id) on delete cascade not null,
+  title text not null,
+  meeting_date date not null,
+  location text,
+  agenda text,
+  minutes text,
+  status text not null default 'upcoming',
+  created_at timestamptz default now()
+);
+
+alter table meetings enable row level security;
+
+create policy "Org members can view meetings"
+  on meetings for select
+  using (shares_organization_with(auth.uid(), organization_id));
+
+create policy "Org members can insert meetings"
+  on meetings for insert
+  with check (shares_organization_with(auth.uid(), organization_id));
