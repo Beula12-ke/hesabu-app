@@ -12,6 +12,8 @@ export default function Layout({ children }: { children: ReactNode }) {
   const [userName, setUserName] = useState('User');
   const [userRole, setUserRole] = useState('');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isNotifOpen, setIsNotifOpen] = useState(false);
+  const [notifications, setNotifications] = useState<any[]>([]);
 
   useEffect(() => {
     // Fetch user's org and profile details
@@ -22,7 +24,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         
         const { data } = await supabase
           .from('memberships')
-          .select('role, organizations(name)') // ADDED ROLE HERE
+          .select('role, organization_id, organizations(name)') // ADDED ROLE HERE
           .eq('user_id', user.id)
           .limit(1);
           
@@ -30,6 +32,16 @@ export default function Layout({ children }: { children: ReactNode }) {
           setUserRole(data[0].role); // Save the role
           // @ts-ignore
           if (data[0].organizations) setOrgName(data[0].organizations.name);
+
+          // Fetch recent notifications (recent journal entries)
+          const { data: notifData } = await supabase
+            .from('journal_entries')
+            .select('description, created_at')
+            .eq('organization_id', data[0].organization_id)
+            .order('created_at', { ascending: false })
+            .limit(3);
+          
+          if (notifData) setNotifications(notifData);
         } else {
           setOrgName('My Organisation');
         }
@@ -116,9 +128,43 @@ export default function Layout({ children }: { children: ReactNode }) {
             </div>
           </div>
           <div className="flex items-center gap-6">
+            {/* Notifications Bell */}
             <div className="relative">
-              <Bell size={22} className="text-gray-500" />
-              <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">3</span>
+              <button 
+                onClick={() => setIsNotifOpen(!isNotifOpen)} 
+                className="relative p-2 text-gray-500 hover:bg-gray-100 rounded-full transition"
+              >
+                <Bell size={22} />
+                {notifications.length > 0 && (
+                  <span className="absolute top-1 right-1 bg-red-500 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+                    {notifications.length}
+                  </span>
+                )}
+              </button>
+
+              {/* Dropdown */}
+              {isNotifOpen && (
+                <div className="absolute right-0 mt-2 w-72 bg-white rounded-xl shadow-lg border border-gray-100 z-50 overflow-hidden">
+                  <div className="p-3 border-b border-gray-100 bg-gray-50 font-bold text-navy text-sm">
+                    Recent Activity
+                  </div>
+                  <div className="max-h-64 overflow-y-auto">
+                    {notifications.length === 0 ? (
+                      <div className="p-4 text-center text-sm text-gray-500">No new notifications</div>
+                    ) : (
+                      notifications.map((n, i) => (
+                        <div key={i} className="p-3 border-b border-gray-50 hover:bg-gray-50">
+                          <p className="text-sm font-medium text-navy">{n.description}</p>
+                          <p className="text-xs text-gray-500 mt-1">{new Date(n.created_at).toLocaleString()}</p>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                  <div className="p-2 text-center border-t border-gray-100 bg-gray-50">
+                    <button onClick={() => setIsNotifOpen(false)} className="text-xs font-bold text-royal hover:underline">Close</button>
+                  </div>
+                </div>
+              )}
             </div>
             <div className="flex items-center gap-3 border-l pl-6 border-gray-200">
               <div className="text-right hidden lg:block">
