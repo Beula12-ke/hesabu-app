@@ -675,6 +675,29 @@ begin
 end;
 $$ language plpgsql security definer;
 
+-- RPC: get_trial_balance
+create or replace function get_trial_balance(
+  p_org_id uuid
+)
+returns table (account_code text, account_name text, account_type text, total_debit numeric, total_credit numeric) as $$
+begin
+  return query
+  select
+    ll.account_code as account_code,
+    a.name as account_name,
+    a.type as account_type,
+    coalesce(sum(ll.debit), 0) as total_debit,
+    coalesce(sum(ll.credit), 0) as total_credit
+  from ledger_lines ll
+  join journal_entries je on je.id = ll.journal_entry_id
+  join accounts a on a.code = ll.account_code and a.organization_id = ll.organization_id
+  where ll.organization_id = p_org_id
+    and je.status = 'posted'
+  group by ll.account_code, a.name, a.type
+  order by ll.account_code;
+end;
+$$ language plpgsql security definer;
+
 -- Enable RLS on merry_go_rounds and mgr_members
 alter table merry_go_rounds enable row level security;
 alter table mgr_members enable row level security;
