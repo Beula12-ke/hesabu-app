@@ -19,6 +19,7 @@ import Profile from './pages/Profile';
 import Contributions from './pages/Contributions';
 import Savings from './pages/Savings';
 import Meetings from './pages/Meetings';
+import AuditCentre from './pages/AuditCentre';
 
 function App() {
   const [session, setSession] = useState<Session | null>(null);
@@ -405,6 +406,15 @@ function App() {
         <Route path="/meetings" element={
           <Layout>
             <Meetings />
+          </Layout>
+        } />
+        <Route path="/audit" element={
+          <Layout>
+            {(userRole === 'owner' || userRole === 'treasurer' || userRole === 'auditor') ? (
+              <AuditCentre />
+            ) : (
+              <Navigate to="/" replace />
+            )}
           </Layout>
         } />
         <Route path="/settings" element={

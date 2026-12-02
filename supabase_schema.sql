@@ -60,7 +60,8 @@ create table journal_entries (
   entry_date date not null default current_date,
   status journal_status not null default 'pending_approval',
   created_at timestamptz default now(),
-  created_by uuid references auth.users(id)
+  created_by uuid references profiles(id),
+  approved_by uuid references profiles(id)
 );
 
 create table ledger_lines (

@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabase';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { 
   LayoutDashboard, Wallet, PiggyBank, HandCoins, 
-  Users, Settings, LogOut, Bell, Search, RefreshCw, FileText, Calendar, Menu, X, LifeBuoy, CreditCard, User
+  Users, Settings, LogOut, Bell, Search, RefreshCw, FileText, Calendar, Menu, X, LifeBuoy, CreditCard, User, ShieldCheck
 } from 'lucide-react';
 export default function Layout({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
@@ -93,6 +93,9 @@ export default function Layout({ children }: { children: ReactNode }) {
           <NavItem to="/profile" icon={<User size={20} />} label="My Profile" />
           <NavItem to="/help" icon={<LifeBuoy size={20} />} label="Help & Support" />
           <NavItem to="/billing" icon={<CreditCard size={20} />} label="Billing & Plans" />
+          {(userRole === 'owner' || userRole === 'treasurer' || userRole === 'auditor') && (
+            <NavItem to="/audit" icon={<ShieldCheck size={20} />} label="Audit Centre" />
+          )}
           <NavItem to="/settings" icon={<Settings size={20} />} label="Settings" />
         </nav>
 
