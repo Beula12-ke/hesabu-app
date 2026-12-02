@@ -188,10 +188,10 @@ export default function TreasurerDashboard() {
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <StatCard title="Cash on Hand" amount={`KSh ${balances.cash.toLocaleString()}`} change="+12.5%" color="bg-blue-50 text-royal" />
-        <StatCard title="Total Member Savings" amount={`KSh ${balances.savings.toLocaleString()}`} change="+10.2%" color="bg-teal-50 text-teal" />
-        <StatCard title="Loans Receivable" amount={`KSh ${balances.loans.toLocaleString()}`} change="+8.3%" color="bg-purple-50 text-purple-600" />
-        <StatCard title="Total Members" amount={memberCount.toString()} change="+5.0%" color="bg-amber-50 text-amber" />
+        <StatCard title="Cash on Hand" amount={`KSh ${balances.cash.toLocaleString()}`} change="+12.5%" />
+        <StatCard title="Total Member Savings" amount={`KSh ${balances.savings.toLocaleString()}`} change="+10.2%" />
+        <StatCard title="Loans Receivable" amount={`KSh ${balances.loans.toLocaleString()}`} change="+8.3%" />
+        <StatCard title="Total Members" amount={memberCount.toString()} change="+5.0%" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -399,7 +399,7 @@ export default function TreasurerDashboard() {
   );
 }
 
-function StatCard({ title, amount, change, color }: any) {
+function StatCard({ title, amount, change }: any) {
   return (
     <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
       <p className="text-gray-500 text-sm font-medium mb-1">{title}</p>
