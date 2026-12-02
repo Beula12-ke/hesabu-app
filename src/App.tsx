@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from './lib/supabase';
 import type { Session } from '@supabase/supabase-js';
+import { Eye, EyeOff } from 'lucide-react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/Layout';
 import Dashboard from './pages/Dashboard';
@@ -28,6 +29,8 @@ function App() {
   const [phone, setPhone] = useState('');
   const [message, setMessage] = useState('');
   const [isResetting, setIsResetting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [confirmPassword, setConfirmPassword] = useState('');
   
   // Org states
   const [orgName, setOrgName] = useState('');
@@ -71,6 +74,13 @@ function App() {
     e.preventDefault();
     setLoading(true);
     setMessage('');
+
+    // Password match check for registration
+    if (!isLogin && password !== confirmPassword) {
+      setMessage('Error: Passwords do not match.');
+      setLoading(false);
+      return;
+    }
 
     try {
       if (isLogin) {
@@ -175,9 +185,64 @@ function App() {
                   </>
                 )}
                 <input type="email" placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} required className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-royal outline-none" />
-                <input type="password" placeholder="Password" value={password} onChange={e => setPassword(e.target.value)} required className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-royal outline-none" />
-                <button type="submit" disabled={loading} className="w-full bg-royal text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition">
-                  {loading ? 'Processing...' : (isLogin ? 'Sign In' : 'Register')}
+
+                {/* PASSWORD INPUT WITH EYE ICON */}
+                <div>
+                  <div className="flex justify-between items-center mb-1">
+                    <label className="block text-sm font-medium text-gray-700">Password</label>
+                    {isLogin && (
+                      <a href="#" onClick={(e) => { e.preventDefault(); setIsResetting(true); }} className="text-sm text-royal hover:underline font-medium">Forgot Password?</a>
+                    )}
+                  </div>
+                  <div className="relative">
+                    <input 
+                      type={showPassword ? 'text' : 'password'} 
+                      value={password} 
+                      onChange={(e) => setPassword(e.target.value)} 
+                      required 
+                      className="w-full px-4 py-2.5 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-royal focus:border-royal outline-none transition-colors" 
+                      placeholder="••••••••" 
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none"
+                    >
+                      {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                    </button>
+                  </div>
+                </div>
+
+                {/* CONFIRM PASSWORD (Only shows on Registration) */}
+                {!isLogin && (
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Confirm Password</label>
+                    <div className="relative">
+                      <input 
+                        type={showPassword ? 'text' : 'password'} 
+                        value={confirmPassword} 
+                        onChange={(e) => setConfirmPassword(e.target.value)} 
+                        required 
+                        className="w-full px-4 py-2.5 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-royal focus:border-royal outline-none transition-colors" 
+                        placeholder="••••••••" 
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none"
+                      >
+                        {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                <button 
+                  type="submit" 
+                  disabled={loading} 
+                  className="w-full bg-royal text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition duration-200 disabled:opacity-50 mt-2 shadow-lg shadow-royal/30"
+                >
+                  {loading ? 'Processing...' : (isLogin ? 'Sign In' : 'Register Account')}
                 </button>
               </form>
             )}
