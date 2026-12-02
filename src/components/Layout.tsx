@@ -1,0 +1,158 @@
+import { useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
+import { supabase } from '../lib/supabase';
+import { useNavigate, Link, useLocation } from 'react-router-dom';
+import { 
+  LayoutDashboard, Wallet, PiggyBank, HandCoins, 
+  Users, Settings, LogOut, Bell, Search, RefreshCw, FileText, Calendar, Menu, X, LifeBuoy, CreditCard
+} from 'lucide-react';
+export default function Layout({ children }: { children: ReactNode }) {
+  const navigate = useNavigate();
+  const [orgName, setOrgName] = useState('Loading...');
+  const [userName, setUserName] = useState('User');
+  const [userRole, setUserRole] = useState('');
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    // Fetch user's org and profile details
+    const fetchUserData = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        setUserName(user.user_metadata?.full_name || 'Member');
+        
+        const { data } = await supabase
+          .from('memberships')
+          .select('role, organizations(name)') // ADDED ROLE HERE
+          .eq('user_id', user.id)
+          .limit(1);
+          
+        if (data && data.length > 0) {
+          setUserRole(data[0].role); // Save the role
+          // @ts-ignore
+          if (data[0].organizations) setOrgName(data[0].organizations.name);
+        } else {
+          setOrgName('My Organisation');
+        }
+      }
+    };
+    fetchUserData();
+  }, []);
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    navigate('/');
+  };
+
+  return (
+    <div className="flex h-screen bg-gray-50 font-sans">
+      
+      {/* SIDEBAR */}
+      <aside className={`
+        fixed inset-y-0 left-0 z-50 w-64 bg-navy text-white flex flex-col transform transition-transform duration-300 ease-in-out
+        ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'} 
+        md:relative md:translate-x-0 print:hidden
+      `}>
+        <div className="p-4 bg-white flex items-center justify-center border-b border-gray-200 cursor-pointer" onClick={() => navigate('/')}>
+          <img src="/hesabu-logo.png" alt="HESABU" className="h-16 object-contain" />
+        </div>
+        {isMobileMenuOpen && (
+          <button onClick={() => setIsMobileMenuOpen(false)} className="absolute top-4 right-4 text-gray-400 hover:text-white">
+            <X size={20} />
+          </button>
+        )}
+
+        <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
+          <NavItem to="/" icon={<LayoutDashboard size={20} />} label="Dashboard" />
+          
+          {/* ONLY SHOW TO OWNERS AND TREASURERS */}
+          {(userRole === 'owner' || userRole === 'treasurer') && (
+            <NavItem to="/treasurer" icon={<Wallet size={20} />} label="Treasurer Workspace" />
+          )}
+
+          <NavItem to="/members" icon={<Users size={20} />} label="Members" />
+          <NavItem to="/contributions" icon={<Wallet size={20} />} label="Contributions" />
+          <NavItem to="/savings" icon={<PiggyBank size={20} />} label="Savings" />
+          <NavItem to="/loans" icon={<HandCoins size={20} />} label="Loans" />
+          <NavItem to="/reconciliation" icon={<RefreshCw size={20} />} label="Reconciliation" />
+          <NavItem to="/merry-go-round" icon={<RefreshCw size={20} />} label="Merry-Go-Round" />
+          <NavItem to="/table-banking" icon={<Users size={20} />} label="Table Banking" />
+          <NavItem to="/meetings" icon={<Calendar size={20} />} label="Meetings" />
+          <NavItem to="/reports" icon={<FileText size={20} />} label="Reports" />
+          <NavItem to="/help" icon={<LifeBuoy size={20} />} label="Help & Support" />
+          <NavItem to="/billing" icon={<CreditCard size={20} />} label="Billing & Plans" />
+          <NavItem to="/settings" icon={<Settings size={20} />} label="Settings" />
+        </nav>
+
+        <div className="p-4 border-t border-navy-light">
+          <button 
+            onClick={handleLogout}
+            className="flex items-center gap-3 w-full p-3 rounded-lg text-gray-300 hover:bg-navy-light hover:text-white transition-colors"
+          >
+            <LogOut size={20} />
+            <span className="font-medium">Logout</span>
+          </button>
+        </div>
+      </aside>
+
+      {/* MAIN CONTENT AREA */}
+      <main className="flex-1 flex flex-col h-screen overflow-hidden">
+        
+        {/* TOPBAR */}
+        <header className="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-4 md:px-8 print:hidden">
+          <div className="flex items-center gap-3">
+            {/* Hamburger Button */}
+            <button onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} className="md:hidden text-gray-500 hover:text-navy">
+              {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            </button>
+            
+            <div className="hidden md:flex items-center bg-gray-100 rounded-lg px-4 py-2 w-96">
+              <Search size={18} className="text-gray-400" />
+              <input 
+                type="text" 
+                placeholder="Search features, transactions, or help..." 
+                className="bg-transparent border-none outline-none ml-2 text-sm w-full"
+              />
+            </div>
+          </div>
+          <div className="flex items-center gap-6">
+            <div className="relative">
+              <Bell size={22} className="text-gray-500" />
+              <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">3</span>
+            </div>
+            <div className="flex items-center gap-3 border-l pl-6 border-gray-200">
+              <div className="text-right hidden lg:block">
+                <p className="text-sm font-bold text-navy">{orgName}</p>
+                <p className="text-xs text-gray-500">Active Member</p>
+              </div>
+              <div className="w-10 h-10 bg-royal rounded-full flex items-center justify-center text-white font-bold">
+                {userName.charAt(0)}
+              </div>
+            </div>
+          </div>
+        </header>
+
+        {/* PAGE CONTENT */}
+        <div className="flex-1 overflow-auto p-8 md:p-12">
+          {children}
+        </div>
+
+      </main>
+    </div>
+  );
+}
+
+// Helper component for Sidebar links
+function NavItem({ to, icon, label }: { to: string, icon: ReactNode, label: string }) {
+  const location = useLocation();
+  const isActive = location.pathname === to;
+  
+  return (
+    <Link 
+      to={to} 
+      className={`flex items-center gap-3 p-3 rounded-lg transition-colors ${isActive ? 'bg-royal text-white' : 'text-gray-300 hover:bg-navy-light hover:text-white'}`}
+    >
+      {icon}
+      <span className="font-medium">{label}</span>
+    </Link>
+  );
+}
