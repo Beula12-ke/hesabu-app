@@ -796,3 +796,76 @@ create policy "Org members can view meetings"
 create policy "Org members can insert meetings"
   on meetings for insert
   with check (shares_organization_with(auth.uid(), organization_id));
+
+-- Expenses table
+create table expenses (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid references organizations(id) on delete cascade not null,
+  title text not null,
+  amount numeric(12,2) not null,
+  category text not null default 'operational',
+  description text,
+  requested_by uuid references profiles(id) not null,
+  status text not null default 'pending_approval',
+  created_at timestamptz default now()
+);
+
+alter table expenses enable row level security;
+
+create policy "Org members can view expenses"
+  on expenses for select
+  using (shares_organization_with(auth.uid(), organization_id));
+
+create policy "Members can insert expenses"
+  on expenses for insert
+  with check (auth.uid() = requested_by and shares_organization_with(auth.uid(), organization_id));
+
+-- RPC: approve_expense
+create or replace function approve_expense(
+  p_expense_id uuid
+)
+returns void as $$
+declare
+  v_org_id uuid;
+  v_amount numeric;
+  new_journal_id uuid;
+begin
+  -- Get expense details
+  select organization_id, amount into v_org_id, v_amount
+  from expenses where id = p_expense_id;
+
+  if v_org_id is null then
+    raise exception 'Expense not found';
+  end if;
+
+  if not shares_organization_with(auth.uid(), v_org_id) then
+    raise exception 'Not authorized for this organization';
+  end if;
+
+  -- Only owners and treasurers can approve
+  if not exists (
+    select 1 from memberships
+    where organization_id = v_org_id
+    and user_id = auth.uid()
+    and role in ('owner', 'treasurer')
+    and status = 'active'
+  ) then
+    raise exception 'Only owners and treasurers can approve expenses';
+  end if;
+
+  -- Update expense status
+  update expenses set status = 'approved' where id = p_expense_id;
+
+  -- Create journal entry: Debit Expense account, Credit Cash
+  insert into journal_entries (organization_id, description, entry_date, status, created_by)
+  values (v_org_id, 'Expense: ' || (select title from expenses where id = p_expense_id), current_date, 'posted', auth.uid())
+  returning id into new_journal_id;
+
+  -- Get or create expense account code (use 4000 for operational expenses)
+  insert into ledger_lines (journal_entry_id, organization_id, account_code, debit, credit)
+  values (new_journal_id, v_org_id, '4000', v_amount, 0);
+
+  insert into ledger_lines (journal_entry_id, organization_id, account_code, debit, credit)
+  values (new_journal_id, v_org_id, '1000', 0, v_amount);
+end;
+$$ language plpgsql security definer;
