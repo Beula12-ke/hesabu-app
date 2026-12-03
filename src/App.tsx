@@ -21,6 +21,8 @@ import Savings from './pages/Savings';
 import Meetings from './pages/Meetings';
 import AuditCentre from './pages/AuditCentre';
 import Expenses from './pages/Expenses';
+import Privacy from './pages/Privacy';
+import Terms from './pages/Terms';
 
 function App() {
   const [session, setSession] = useState<Session | null>(null);
@@ -153,114 +155,127 @@ function App() {
   // 1. NOT LOGGED IN
   if (!session) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-navy p-4">
-        <div className="flex flex-col md:flex-row w-full max-w-5xl bg-white rounded-2xl shadow-2xl overflow-hidden">
-          <div className="hidden md:flex w-1/2 bg-navy text-white p-12 flex-col justify-between">
-            <div className="bg-white p-4 rounded-xl inline-block w-fit shadow-lg">
-              <img src="/hesabu-logo.png" alt="HESABU" className="h-20 object-contain" />
-            </div>
-          </div>
-          <div className="w-full md:w-1/2 p-8 md:p-12 flex flex-col justify-center">
-            <h2 className="text-2xl font-bold text-navy text-center mb-6">{isLogin ? 'Welcome Back!' : 'Create Account'}</h2>
-            {message && <div className={`p-3 mb-4 text-sm rounded ${message.includes('Error') ? 'bg-red-50 text-red' : 'bg-teal-50 text-teal'}`}>{message}</div>}
-            {isResetting ? (
-              <div className="space-y-4 text-center">
-                <h3 className="text-xl font-bold text-navy mb-2">Reset Your Password</h3>
-                <p className="text-sm text-gray-500 mb-4">Enter your email and we'll send you a reset link.</p>
-                <input type="email" placeholder="Email Address" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-royal outline-none" />
-                <button 
-                  onClick={async () => {
-                    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-                      redirectTo: `${window.location.origin}/update-password`,
-                    });
-                    if (error) alert(error.message);
-                    else alert("Password reset link sent to your email!");
-                  }}
-                  className="w-full bg-royal text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition"
-                >
-                  Send Reset Link
-                </button>
-                <button onClick={() => setIsResetting(false)} className="mt-4 text-sm text-royal font-medium hover:underline">Back to Login</button>
-              </div>
-            ) : (
-              <form onSubmit={handleAuth} className="space-y-4">
-                {!isLogin && (
-                  <>
-                    <input type="text" placeholder="Full Name" value={fullName} onChange={e => setFullName(e.target.value)} required className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-royal outline-none" />
-                    <input type="tel" placeholder="Phone Number" value={phone} onChange={e => setPhone(e.target.value)} required className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-royal outline-none" />
-                  </>
-                )}
-                <input type="email" placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} required className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-royal outline-none" />
-
-                {/* PASSWORD INPUT WITH EYE ICON */}
-                <div>
-                  <div className="flex justify-between items-center mb-1">
-                    <label className="block text-sm font-medium text-gray-700">Password</label>
-                    {isLogin && (
-                      <a href="#" onClick={(e) => { e.preventDefault(); setIsResetting(true); }} className="text-sm text-royal hover:underline font-medium">Forgot Password?</a>
-                    )}
-                  </div>
-                  <div className="relative">
-                    <input 
-                      type={showPassword ? 'text' : 'password'} 
-                      value={password} 
-                      onChange={(e) => setPassword(e.target.value)} 
-                      required 
-                      className="w-full px-4 py-2.5 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-royal focus:border-royal outline-none transition-colors" 
-                      placeholder="••••••••" 
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none"
-                    >
-                      {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-                    </button>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/privacy" element={<Privacy />} />
+          <Route path="/terms" element={<Terms />} />
+          <Route path="*" element={
+            <div className="min-h-screen flex items-center justify-center bg-navy p-4">
+              <div className="flex flex-col md:flex-row w-full max-w-5xl bg-white rounded-2xl shadow-2xl overflow-hidden">
+                <div className="hidden md:flex w-1/2 bg-navy text-white p-12 flex-col justify-between">
+                  <div className="bg-white p-4 rounded-xl inline-block w-fit shadow-lg">
+                    <img src="/hesabu-logo.png" alt="HESABU" className="h-20 object-contain" />
                   </div>
                 </div>
-
-                {/* CONFIRM PASSWORD (Only shows on Registration) */}
-                {!isLogin && (
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Confirm Password</label>
-                    <div className="relative">
-                      <input 
-                        type={showPassword ? 'text' : 'password'} 
-                        value={confirmPassword} 
-                        onChange={(e) => setConfirmPassword(e.target.value)} 
-                        required 
-                        className="w-full px-4 py-2.5 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-royal focus:border-royal outline-none transition-colors" 
-                        placeholder="••••••••" 
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none"
+                <div className="w-full md:w-1/2 p-8 md:p-12 flex flex-col justify-center">
+                  <h2 className="text-2xl font-bold text-navy text-center mb-6">{isLogin ? 'Welcome Back!' : 'Create Account'}</h2>
+                  {message && <div className={`p-3 mb-4 text-sm rounded ${message.includes('Error') ? 'bg-red-50 text-red' : 'bg-teal-50 text-teal'}`}>{message}</div>}
+                  {isResetting ? (
+                    <div className="space-y-4 text-center">
+                      <h3 className="text-xl font-bold text-navy mb-2">Reset Your Password</h3>
+                      <p className="text-sm text-gray-500 mb-4">Enter your email and we'll send you a reset link.</p>
+                      <input type="email" placeholder="Email Address" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-royal outline-none" />
+                      <button 
+                        onClick={async () => {
+                          const { error } = await supabase.auth.resetPasswordForEmail(email, {
+                            redirectTo: `${window.location.origin}/update-password`,
+                          });
+                          if (error) alert(error.message);
+                          else alert("Password reset link sent to your email!");
+                        }}
+                        className="w-full bg-royal text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition"
                       >
-                        {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                        Send Reset Link
                       </button>
+                      <button onClick={() => setIsResetting(false)} className="mt-4 text-sm text-royal font-medium hover:underline">Back to Login</button>
                     </div>
-                  </div>
-                )}
+                  ) : (
+                    <form onSubmit={handleAuth} className="space-y-4">
+                      {!isLogin && (
+                        <>
+                          <input type="text" placeholder="Full Name" value={fullName} onChange={e => setFullName(e.target.value)} required className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-royal outline-none" />
+                          <input type="tel" placeholder="Phone Number" value={phone} onChange={e => setPhone(e.target.value)} required className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-royal outline-none" />
+                        </>
+                      )}
+                      <input type="email" placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} required className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-royal outline-none" />
 
-                <button 
-                  type="submit" 
-                  disabled={loading} 
-                  className="w-full bg-royal text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition duration-200 disabled:opacity-50 mt-2 shadow-lg shadow-royal/30"
-                >
-                  {loading ? 'Processing...' : (isLogin ? 'Sign In' : 'Register Account')}
-                </button>
-              </form>
-            )}
-            <button onClick={() => { setIsLogin(!isLogin); setMessage(''); }} className="mt-4 text-sm text-royal text-center w-full font-medium hover:underline">
-              {isLogin ? "Don't have an account? Register Here" : "Already have an account? Sign In"}
-            </button>
-            {isLogin && !isResetting && (
-              <a href="#" onClick={(e) => { e.preventDefault(); setIsResetting(true); }} className="mt-3 text-sm text-royal hover:underline font-medium block text-center">Forgot Password?</a>
-            )}
-          </div>
-        </div>
-      </div>
+                      {/* PASSWORD INPUT WITH EYE ICON */}
+                      <div>
+                        <div className="flex justify-between items-center mb-1">
+                          <label className="block text-sm font-medium text-gray-700">Password</label>
+                          {isLogin && (
+                            <a href="#" onClick={(e) => { e.preventDefault(); setIsResetting(true); }} className="text-sm text-royal hover:underline font-medium">Forgot Password?</a>
+                          )}
+                        </div>
+                        <div className="relative">
+                          <input 
+                            type={showPassword ? 'text' : 'password'} 
+                            value={password} 
+                            onChange={(e) => setPassword(e.target.value)} 
+                            required 
+                            className="w-full px-4 py-2.5 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-royal focus:border-royal outline-none transition-colors" 
+                            placeholder="••••••••" 
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowPassword(!showPassword)}
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none"
+                          >
+                            {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* CONFIRM PASSWORD (Only shows on Registration) */}
+                      {!isLogin && (
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-1">Confirm Password</label>
+                          <div className="relative">
+                            <input 
+                              type={showPassword ? 'text' : 'password'} 
+                              value={confirmPassword} 
+                              onChange={(e) => setConfirmPassword(e.target.value)} 
+                              required 
+                              className="w-full px-4 py-2.5 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-royal focus:border-royal outline-none transition-colors" 
+                              placeholder="••••••••" 
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setShowPassword(!showPassword)}
+                              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none"
+                            >
+                              {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                            </button>
+                          </div>
+                        </div>
+                      )}
+
+                      <button 
+                        type="submit" 
+                        disabled={loading} 
+                        className="w-full bg-royal text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition duration-200 disabled:opacity-50 mt-2 shadow-lg shadow-royal/30"
+                      >
+                        {loading ? 'Processing...' : (isLogin ? 'Sign In' : 'Register Account')}
+                      </button>
+                    </form>
+                  )}
+                  <button onClick={() => { setIsLogin(!isLogin); setMessage(''); }} className="mt-4 text-sm text-royal text-center w-full font-medium hover:underline">
+                    {isLogin ? "Don't have an account? Register Here" : "Already have an account? Sign In"}
+                  </button>
+                  {isLogin && !isResetting && (
+                    <a href="#" onClick={(e) => { e.preventDefault(); setIsResetting(true); }} className="mt-3 text-sm text-royal hover:underline font-medium block text-center">Forgot Password?</a>
+                  )}
+                  
+                  {/* Legal Links */}
+                  <p className="text-xs text-gray-400 mt-8 text-center">
+                    By signing in, you agree to our <a href="/terms" className="text-royal hover:underline">Terms of Service</a> and <a href="/privacy" className="text-royal hover:underline">Privacy Policy</a>.
+                  </p>
+                </div>
+              </div>
+            </div>
+          } />
+        </Routes>
+      </BrowserRouter>
     );
   }
 

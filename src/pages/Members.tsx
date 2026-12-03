@@ -7,6 +7,8 @@ export default function Members() {
   const [loading, setLoading] = useState(true);
   const [joinCode, setJoinCode] = useState('');
   const [isInviteOpen, setIsInviteOpen] = useState(false);
+  const [roleMenuOpen, setRoleMenuOpen] = useState<string | null>(null);
+  const [currentUserRole, setCurrentUserRole] = useState('');
 
   useEffect(() => {
     fetchMembers();
@@ -17,13 +19,14 @@ export default function Members() {
     
     const { data: myMembership } = await supabase
       .from('memberships')
-      .select('organization_id, organizations(join_code)')
+      .select('organization_id, role, organizations(join_code)')
       .eq('user_id', user?.id)
       .single();
       
     if (myMembership) {
       // @ts-ignore
       setJoinCode(myMembership.organizations.join_code);
+      setCurrentUserRole(myMembership.role || '');
       
       // 1. Fetch memberships
       const { data: memberships } = await supabase
@@ -57,6 +60,21 @@ export default function Members() {
       }
     }
     setLoading(false);
+  };
+
+  const handleUpdateRole = async (membershipId: string, newRole: string) => {
+    if (!confirm(`Are you sure you want to change this member's role to ${newRole}?`)) return;
+    
+    const { error } = await supabase
+      .from('memberships')
+      .update({ role: newRole })
+      .eq('id', membershipId);
+
+    if (error) alert(error.message);
+    else {
+      setRoleMenuOpen(null);
+      fetchMembers(); // Refresh list
+    }
   };
 
   if (loading) return <div className="p-8 text-center text-gray-500">Loading members...</div>;
@@ -116,8 +134,29 @@ export default function Members() {
                   </span>
                 </td>
                 <td className="px-6 py-4 text-gray-500">{new Date(m.joined_at).toLocaleDateString()}</td>
-                <td className="px-6 py-4 text-right">
-                  <button className="text-gray-400 hover:text-navy"><MoreVertical size={18} /></button>
+                <td className="px-6 py-4 text-right relative">
+                  {currentUserRole === 'owner' && m.role !== 'owner' && (
+                    <>
+                      <button onClick={() => setRoleMenuOpen(roleMenuOpen === m.id ? null : m.id)} className="text-gray-400 hover:text-navy p-2">
+                        <MoreVertical size={18} />
+                      </button>
+                      
+                      {roleMenuOpen === m.id && (
+                        <div className="absolute right-8 top-10 bg-white border border-gray-100 shadow-lg rounded-lg py-1 z-10 w-40 text-left">
+                          <p className="text-xs font-bold text-gray-400 px-3 py-1 uppercase tracking-wider">Change Role</p>
+                          {['treasurer', 'secretary', 'member', 'auditor'].map(role => (
+                            <button 
+                              key={role}
+                              onClick={() => handleUpdateRole(m.id, role)}
+                              className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 capitalize"
+                            >
+                              {role}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </>
+                  )}
                 </td>
               </tr>
             ))}
