@@ -18,6 +18,10 @@ export default function Settings() {
     join_code: ''
   });
 
+  // Financial Rules State
+  const [interestRate, setInterestRate] = useState(12);
+  const [penalty, setPenalty] = useState(5);
+
   useEffect(() => {
     fetchSettings();
   }, []);
@@ -40,6 +44,8 @@ export default function Settings() {
         contact_email: data.contact_email || '',
         join_code: data.join_code || ''
       });
+      setInterestRate(data.loan_interest_rate || 12);
+      setPenalty(data.late_penalty_percentage || 5);
     }
     setLoading(false);
   };
@@ -57,7 +63,9 @@ export default function Settings() {
           registration_number: orgData.registration_number,
           county: orgData.county,
           contact_phone: orgData.contact_phone,
-          contact_email: orgData.contact_email
+          contact_email: orgData.contact_email,
+          loan_interest_rate: interestRate,
+          late_penalty_percentage: penalty
         })
         .eq('id', orgId);
 
@@ -140,10 +148,21 @@ export default function Settings() {
           </div>
 
           <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-            <h3 className="font-bold text-navy text-lg mb-2">System Rules</h3>
-            <p className="text-sm text-gray-500 mb-4">Interest rates and penalties are currently locked to standard rates.</p>
-            <button disabled className="w-full bg-gray-100 text-gray-400 py-2 rounded-lg font-bold cursor-not-allowed">
-              Edit Rules (Coming Soon)
+            <h3 className="font-bold text-navy text-lg mb-4">Financial Rules</h3>
+            
+            <div className="space-y-4 mb-6">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Default Loan Interest (% p.a.)</label>
+                <input type="number" step="0.1" value={interestRate} onChange={(e) => setInterestRate(Number(e.target.value))} className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-royal outline-none" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Late Payment Penalty (%)</label>
+                <input type="number" step="0.1" value={penalty} onChange={(e) => setPenalty(Number(e.target.value))} className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-royal outline-none" />
+              </div>
+            </div>
+
+            <button onClick={handleSave} disabled={saving} className="w-full bg-navy text-white py-2.5 rounded-lg font-bold hover:bg-gray-800 transition">
+              {saving ? 'Saving...' : 'Save Financial Rules'}
             </button>
           </div>
         </div>
