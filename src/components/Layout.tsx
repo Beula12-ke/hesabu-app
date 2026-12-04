@@ -78,43 +78,48 @@ export default function Layout({ children }: { children: ReactNode }) {
         </div>
 
         <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
+          {/* EVERYONE CAN SEE THESE */}
           <NavItem to="/dashboard" icon={<LayoutDashboard size={20} />} label="Dashboard" />
+          <NavItem to="/profile" icon={<User size={20} />} label="My Profile" />
+          <NavItem to="/savings" icon={<PiggyBank size={20} />} label="My Savings" />
+          <NavItem to="/loans" icon={<HandCoins size={20} />} label="Loans" />
+          <NavItem to="/reports" icon={<FileText size={20} />} label="My Statement" />
           
+          {/* TREASURERS & OWNERS ONLY */}
           {(userRole === 'owner' || userRole === 'treasurer') && (
-            <NavItem to="/treasurer" icon={<Wallet size={20} />} label="Treasurer Workspace" />
+            <>
+              <div className="pt-4 pb-2 px-3 text-xs font-bold text-gray-400 uppercase tracking-wider">Treasury</div>
+              <NavItem to="/treasurer" icon={<Wallet size={20} />} label="Treasurer Workspace" />
+              <NavItem to="/contributions" icon={<Wallet size={20} />} label="Contributions" />
+              <NavItem to="/expenses" icon={<Receipt size={20} />} label="Expenses & Welfare" />
+              <NavItem to="/reconciliation" icon={<RefreshCw size={20} />} label="M-PESA Recon" />
+            </>
           )}
 
-          <NavItem to="/members" icon={<Users size={20} />} label="Members" />
-          <NavItem to="/contributions" icon={<Wallet size={20} />} label="Contributions" />
-          <NavItem to="/savings" icon={<PiggyBank size={20} />} label="Savings" />
-          <NavItem to="/loans" icon={<HandCoins size={20} />} label="Loans" />
+          {/* GROUP OPERATIONS (Everyone can see their own, but only admins see full group lists) */}
+          <div className="pt-4 pb-2 px-3 text-xs font-bold text-gray-400 uppercase tracking-wider">Group</div>
           <NavItem to="/merry-go-round" icon={<RefreshCw size={20} />} label="Merry-Go-Round" />
           <NavItem to="/table-banking" icon={<Users size={20} />} label="Table Banking" />
           <NavItem to="/meetings" icon={<Calendar size={20} />} label="Meetings" />
-          
-          {(userRole === 'owner' || userRole === 'treasurer') && (
-            <NavItem to="/reconciliation" icon={<RefreshCw size={20} />} label="M-PESA Recon" />
-          )}
-          {(userRole === 'owner' || userRole === 'treasurer') && (
-            <NavItem to="/expenses" icon={<Receipt size={20} />} label="Expenses & Welfare" />
-          )}
-          
-          <NavItem to="/reports" icon={<FileText size={20} />} label="Reports" />
-          
+
+          {/* ADMIN & GOVERNANCE ONLY */}
           {(userRole === 'owner' || userRole === 'treasurer' || userRole === 'auditor') && (
-            <NavItem to="/audit" icon={<ShieldCheck size={20} />} label="Audit Centre" />
+            <>
+              <div className="pt-4 pb-2 px-3 text-xs font-bold text-gray-400 uppercase tracking-wider">Governance</div>
+              <NavItem to="/members" icon={<Users size={20} />} label="Members" />
+              <NavItem to="/audit" icon={<ShieldCheck size={20} />} label="Audit Centre" />
+              <NavItem to="/billing" icon={<CreditCard size={20} />} label="Billing & Plans" />
+            </>
           )}
-          
-          {(userRole === 'owner' || userRole === 'treasurer') && (
-            <NavItem to="/billing" icon={<CreditCard size={20} />} label="Billing & Plans" />
-          )}
-          
-          <NavItem to="/profile" icon={<User size={20} />} label="My Profile" />
-          <NavItem to="/help" icon={<LifeBuoy size={20} />} label="Help & Support" />
-          
+
+          {/* OWNER ONLY */}
           {userRole === 'owner' && (
             <NavItem to="/settings" icon={<Settings size={20} />} label="Settings" />
           )}
+
+          {/* SUPPORT */}
+          <div className="pt-4 pb-2 px-3 text-xs font-bold text-gray-400 uppercase tracking-wider">Support</div>
+          <NavItem to="/help" icon={<LifeBuoy size={20} />} label="Help & Support" />
         </nav>
 
         <div className="p-4 border-t border-navy-light">

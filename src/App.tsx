@@ -187,38 +187,47 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
         
+        {/* PUBLIC FOR ALL AUTHENTICATED USERS */}
         <Route path="/dashboard" element={<Layout><Dashboard /></Layout>} />
-        <Route path="/contributions" element={<Layout><Contributions /></Layout>} />
-        <Route path="/savings" element={<Layout><Savings /></Layout>} />
-        <Route path="/loans" element={<Layout><Loans /></Layout>} />
+        <Route path="/profile" element={<Layout><Profile /></Layout>} />
+        <Route path="/help" element={<Layout><HelpCentre /></Layout>} />
         <Route path="/merry-go-round" element={<Layout><MerryGoRound /></Layout>} />
         <Route path="/table-banking" element={<Layout><TableBanking /></Layout>} />
         <Route path="/meetings" element={<Layout><Meetings /></Layout>} />
-        <Route path="/help" element={<Layout><HelpCentre /></Layout>} />
-        <Route path="/profile" element={<Layout><Profile /></Layout>} />
-        <Route path="/members" element={<Layout><Members /></Layout>} />
 
-        {/* Admin-Only Routes */}
+        {/* MEMBER-ONLY VIEWS (Everyone has a statement/loans/savings) */}
+        <Route path="/reports" element={<Layout><Reports /></Layout>} />
+        <Route path="/savings" element={<Layout><Savings /></Layout>} />
+        <Route path="/loans" element={<Layout><Loans /></Layout>} />
+
+        {/* TREASURER & OWNER ONLY */}
         <Route path="/treasurer" element={
           <Layout>{(userRole === 'owner' || userRole === 'treasurer') ? <TreasurerDashboard /> : <Navigate to="/dashboard" replace />}</Layout>
+        } />
+        <Route path="/contributions" element={
+          <Layout>{(userRole === 'owner' || userRole === 'treasurer') ? <Contributions /> : <Navigate to="/dashboard" replace />}</Layout>
         } />
         <Route path="/reconciliation" element={
           <Layout>{(userRole === 'owner' || userRole === 'treasurer') ? <Reconciliation /> : <Navigate to="/dashboard" replace />}</Layout>
         } />
-        <Route path="/reports" element={
-          <Layout>{(userRole === 'owner' || userRole === 'treasurer' || userRole === 'auditor') ? <Reports /> : <Navigate to="/dashboard" replace />}</Layout>
-        } />
-        <Route path="/audit" element={
-          <Layout>{(userRole === 'owner' || userRole === 'treasurer' || userRole === 'auditor') ? <AuditCentre /> : <Navigate to="/dashboard" replace />}</Layout>
-        } />
         <Route path="/expenses" element={
           <Layout>{(userRole === 'owner' || userRole === 'treasurer') ? <Expenses /> : <Navigate to="/dashboard" replace />}</Layout>
         } />
-        <Route path="/settings" element={
-          <Layout>{userRole === 'owner' ? <Settings /> : <Navigate to="/dashboard" replace />}</Layout>
-        } />
         <Route path="/billing" element={
           <Layout>{(userRole === 'owner' || userRole === 'treasurer') ? <Billing /> : <Navigate to="/dashboard" replace />}</Layout>
+        } />
+
+        {/* AUDIT & GOVERNANCE (Owners, Treasurers, Auditors) */}
+        <Route path="/audit" element={
+          <Layout>{(userRole === 'owner' || userRole === 'treasurer' || userRole === 'auditor') ? <AuditCentre /> : <Navigate to="/dashboard" replace />}</Layout>
+        } />
+        <Route path="/members" element={
+          <Layout>{(userRole === 'owner' || userRole === 'treasurer' || userRole === 'auditor') ? <Members /> : <Navigate to="/dashboard" replace />}</Layout>
+        } />
+
+        {/* OWNER ONLY */}
+        <Route path="/settings" element={
+          <Layout>{userRole === 'owner' ? <Settings /> : <Navigate to="/dashboard" replace />}</Layout>
         } />
 
         <Route path="*" element={<Navigate to="/dashboard" replace />} />

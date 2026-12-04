@@ -6,6 +6,7 @@ export default function MerryGoRound() {
   const [rounds, setRounds] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [userRole, setUserRole] = useState('');
   
   // Form State
   const [name, setName] = useState('');
@@ -21,8 +22,9 @@ export default function MerryGoRound() {
 
   const fetchRounds = async () => {
     const { data: { user } } = await supabase.auth.getUser();
-    const { data: memberData } = await supabase.from('memberships').select('organization_id').eq('user_id', user?.id).single();
+    const { data: memberData } = await supabase.from('memberships').select('organization_id, role').eq('user_id', user?.id).single();
     if (!memberData) return;
+    setUserRole(memberData.role);
 
     const { data } = await supabase
       .from('merry_go_rounds')
@@ -101,9 +103,11 @@ export default function MerryGoRound() {
           <h2 className="text-3xl font-bold text-navy">Merry-Go-Rounds</h2>
           <p className="text-gray-500">Manage rotating savings groups</p>
         </div>
-        <button onClick={() => setIsModalOpen(true)} className="bg-royal text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-blue-700 transition">
-          <Plus size={18} /> Create Group
-        </button>
+        {(userRole === 'owner' || userRole === 'treasurer') && (
+          <button onClick={() => setIsModalOpen(true)} className="bg-royal text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-blue-700 transition">
+            <Plus size={18} /> Create Group
+          </button>
+        )}
       </div>
 
       {rounds.length === 0 ? (
@@ -164,12 +168,14 @@ export default function MerryGoRound() {
                   const totalPayout = round.contribution_amount * round.mgr_members.length;
 
                   return (
-                    <button 
-                      onClick={() => handleRecordContribution(round.id, totalPayout, nextMember.profiles?.full_name)}
-                      className="w-full bg-teal-50 text-teal border border-teal-100 py-3 rounded-lg font-bold hover:bg-teal-100 transition flex items-center justify-center gap-2"
-                    >
-                      <RefreshCw size={18} /> Pay Out KSh {totalPayout.toLocaleString()} to {nextMember.profiles?.full_name?.split(' ')[0]}
-                    </button>
+                    (userRole === 'owner' || userRole === 'treasurer') && (
+                      <button 
+                        onClick={() => handleRecordContribution(round.id, totalPayout, nextMember.profiles?.full_name)}
+                        className="w-full bg-teal-50 text-teal border border-teal-100 py-3 rounded-lg font-bold hover:bg-teal-100 transition flex items-center justify-center gap-2"
+                      >
+                        <RefreshCw size={18} /> Pay Out KSh {totalPayout.toLocaleString()} to {nextMember.profiles?.full_name?.split(' ')[0]}
+                      </button>
+                    )
                   );
                 })()}
               </div>
