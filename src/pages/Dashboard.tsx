@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { ArrowUpRight, ArrowDownRight, Wallet, PiggyBank, HandCoins, Users, Loader2 } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { supabase } from '../lib/supabase';
+import AnnouncementBanner from '../components/AnnouncementBanner';
 
 export default function Dashboard() {
   const [loading, setLoading] = useState(true);
@@ -101,6 +102,7 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
+      <AnnouncementBanner />
       {/* Welcome Banner */}
       <div className="bg-gradient-to-r from-royal to-blue-600 rounded-2xl p-8 text-white flex justify-between items-center shadow-lg">
         <div>

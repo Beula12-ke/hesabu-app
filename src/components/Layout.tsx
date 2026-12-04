@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabase';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { 
   LayoutDashboard, Wallet, PiggyBank, HandCoins, 
-  Users, Settings, LogOut, Bell, Search, RefreshCw, FileText, Calendar, Menu, X, LifeBuoy, CreditCard, ShieldCheck, User, Receipt
+  Users, Settings, LogOut, Bell, Search, RefreshCw, FileText, Calendar, Menu, X, LifeBuoy, CreditCard, ShieldCheck, User, Receipt, Megaphone
 } from 'lucide-react';
 import ChatWidget from './ChatWidget';
 
@@ -126,6 +126,9 @@ export default function Layout({ children }: { children: ReactNode }) {
               <NavItem to="/audit" icon={<ShieldCheck size={20} />} label="Audit Centre" />
               <NavItem to="/billing" icon={<CreditCard size={20} />} label="Billing & Plans" />
             </>
+          )}
+          {(userRole === 'owner' || userRole === 'treasurer') && (
+            <NavItem to="/announcements" icon={<Megaphone size={20} />} label="Announcements" />
           )}
 
           {/* OWNER ONLY */}

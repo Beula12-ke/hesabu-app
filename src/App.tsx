@@ -12,6 +12,7 @@ import Auth from './pages/Auth';
 import UpdatePassword from './pages/UpdatePassword';
 import Pricing from './pages/Pricing';
 import Contact from './pages/Contact';
+import Announcements from './pages/Announcements';
 import Privacy from './pages/Privacy';
 import Terms from './pages/Terms';
 import Members from './pages/Members';
@@ -227,6 +228,9 @@ export default function App() {
         } />
         <Route path="/members" element={
           <Layout>{(userRole === 'owner' || userRole === 'treasurer' || userRole === 'auditor') ? <Members /> : <Navigate to="/dashboard" replace />}</Layout>
+        } />
+        <Route path="/announcements" element={
+          <Layout>{(userRole === 'owner' || userRole === 'treasurer') ? <Announcements /> : <Navigate to="/dashboard" replace />}</Layout>
         } />
 
         {/* OWNER ONLY */}
