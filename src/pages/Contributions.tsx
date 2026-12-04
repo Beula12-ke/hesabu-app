@@ -3,12 +3,14 @@ import { supabase } from '../lib/supabase';
 import { Plus, Download, Search, CheckCircle2, Clock, AlertCircle, FileText, Users } from 'lucide-react';
 import ContributionModal from '../components/ContributionModal';
 import BulkContributionModal from '../components/BulkContributionModal';
+import ReceiptModal from '../components/ReceiptModal';
 
 export default function Contributions() {
   const [contributions, setContributions] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isBulkOpen, setIsBulkOpen] = useState(false);
+  const [receiptId, setReceiptId] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
 
   const fetchContributions = async () => {
@@ -36,6 +38,7 @@ export default function Contributions() {
 
       const formatted = data.map((item: any) => ({
         id: item.id,
+        journal_id: item.journal_entries.id,
         date: item.journal_entries.date,
         description: item.journal_entries.description,
         status: item.journal_entries.status,
@@ -143,8 +146,8 @@ export default function Contributions() {
                     </td>
                     <td className="px-6 py-4 text-right">
                       {c.status === 'posted' ? (
-                        <button className="text-royal hover:underline flex items-center gap-1 justify-end w-full font-medium">
-                          <FileText size={16} /> Download
+                        <button onClick={() => setReceiptId(c.journal_id)} className="text-royal hover:underline flex items-center gap-1 justify-end w-full font-medium">
+                          <FileText size={16} /> View Receipt
                         </button>
                       ) : (
                         <span className="text-gray-400 text-xs">Pending</span>
@@ -167,6 +170,11 @@ export default function Contributions() {
         isOpen={isBulkOpen} 
         onClose={() => setIsBulkOpen(false)} 
         onSuccess={fetchContributions}
+      />
+      <ReceiptModal 
+        isOpen={receiptId !== null} 
+        onClose={() => setReceiptId(null)} 
+        journalId={receiptId}
       />
     </div>
   );
