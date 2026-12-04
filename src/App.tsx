@@ -11,6 +11,7 @@ import LandingPage from './pages/LandingPage';
 import Auth from './pages/Auth';
 import UpdatePassword from './pages/UpdatePassword';
 import Pricing from './pages/Pricing';
+import Contact from './pages/Contact';
 import Privacy from './pages/Privacy';
 import Terms from './pages/Terms';
 import Members from './pages/Members';
@@ -117,6 +118,7 @@ export default function App() {
           <Route path="/login" element={<Auth />} />
           <Route path="/update-password" element={<UpdatePassword />} />
           <Route path="/pricing" element={<Pricing />} />
+          <Route path="/contact" element={<Contact />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="*" element={<Navigate to="/" replace />} />

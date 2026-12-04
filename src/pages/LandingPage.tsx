@@ -9,6 +9,7 @@ export default function LandingPage() {
         <img src="/hesabu-logo.png" alt="HESABU" className="h-16 object-contain" />
         <div className="flex gap-4 items-center">
           <Link to="/pricing" className="font-bold text-navy hover:text-royal transition hidden sm:block">Pricing</Link>
+          <Link to="/contact" className="font-bold text-navy hover:text-royal transition hidden sm:block">Contact</Link>
           <Link to="/login" className="px-6 py-2 rounded-lg font-bold text-navy hover:bg-gray-50 transition">Login</Link>
           <Link to="/login" className="px-6 py-2 rounded-lg font-bold bg-royal text-white hover:bg-blue-700 transition shadow-lg shadow-royal/30">Get Started</Link>
         </div>
@@ -32,6 +33,9 @@ export default function LandingPage() {
             </Link>
             <Link to="/pricing" className="px-8 py-4 rounded-xl font-bold bg-white border-2 border-royal text-royal hover:bg-blue-50 transition flex items-center justify-center gap-2 text-lg">
               View Pricing
+            </Link>
+            <Link to="/contact" className="px-8 py-4 rounded-xl font-bold bg-navy text-white hover:bg-gray-800 transition flex items-center justify-center gap-2 text-lg">
+              Talk to Sales
             </Link>
           </div>
         </div>
