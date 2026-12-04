@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
 import { Search, Download, RefreshCw } from 'lucide-react';
 import MatchMpesaModal from '../components/MatchMpesaModal';
+import MpesaImportModal from '../components/MpesaImportModal';
 
 export default function Reconciliation() {
   const [transactions, setTransactions] = useState<any[]>([]);
@@ -9,6 +10,8 @@ export default function Reconciliation() {
   const [filter, setFilter] = useState<'all' | 'unmatched' | 'matched'>('all');
   const [isMatchModalOpen, setIsMatchModalOpen] = useState(false);
   const [selectedTx, setSelectedTx] = useState<any>(null);
+  const [orgId, setOrgId] = useState('');
+  const [isImportOpen, setIsImportOpen] = useState(false);
 
   const fetchTransactions = async () => {
     const { data: { user } } = await supabase.auth.getUser();
@@ -16,6 +19,7 @@ export default function Reconciliation() {
 
     const { data: memberData } = await supabase.from('memberships').select('organization_id').eq('user_id', user?.id).single();
     if (!memberData) return;
+    setOrgId(memberData.organization_id);
 
     const { data } = await supabase
       .from('mpesa_transactions')
@@ -54,6 +58,9 @@ export default function Reconciliation() {
           </button>
           <button className="flex items-center gap-2 bg-royal text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition">
             <Download size={16} /> Export
+          </button>
+          <button onClick={() => setIsImportOpen(true)} className="flex items-center gap-2 bg-teal text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-teal-700 transition">
+            <RefreshCw size={16} /> Import Statement
           </button>
         </div>
       </div>
@@ -157,6 +164,12 @@ export default function Reconciliation() {
         onClose={() => setIsMatchModalOpen(false)} 
         onSuccess={fetchTransactions}
         transaction={selectedTx}
+      />
+      <MpesaImportModal 
+        isOpen={isImportOpen} 
+        onClose={() => setIsImportOpen(false)} 
+        onSuccess={fetchTransactions}
+        orgId={orgId}
       />
     </div>
   );
