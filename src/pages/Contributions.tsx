@@ -1,12 +1,14 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
-import { Plus, Download, Search, CheckCircle2, Clock, AlertCircle, FileText } from 'lucide-react';
+import { Plus, Download, Search, CheckCircle2, Clock, AlertCircle, FileText, Users } from 'lucide-react';
 import ContributionModal from '../components/ContributionModal';
+import BulkContributionModal from '../components/BulkContributionModal';
 
 export default function Contributions() {
   const [contributions, setContributions] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isBulkOpen, setIsBulkOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
 
   const fetchContributions = async () => {
@@ -64,9 +66,14 @@ export default function Contributions() {
           <h2 className="text-3xl font-bold text-navy">Contributions Ledger</h2>
           <p className="text-gray-500">Record, review and manage member contributions</p>
         </div>
-        <button onClick={() => setIsModalOpen(true)} className="bg-royal text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-blue-700 transition">
-          <Plus size={18} /> Record Contribution
-        </button>
+        <div className="flex gap-3">
+          <button onClick={() => setIsBulkOpen(true)} className="bg-white border border-royal text-royal px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-blue-50 transition">
+            <Users size={18} /> Bulk Record
+          </button>
+          <button onClick={() => setIsModalOpen(true)} className="bg-royal text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-blue-700 transition">
+            <Plus size={18} /> Single Record
+          </button>
+        </div>
       </div>
 
       {/* Stats Bar */}
@@ -154,6 +161,11 @@ export default function Contributions() {
       <ContributionModal 
         isOpen={isModalOpen} 
         onClose={() => setIsModalOpen(false)} 
+        onSuccess={fetchContributions}
+      />
+      <BulkContributionModal 
+        isOpen={isBulkOpen} 
+        onClose={() => setIsBulkOpen(false)} 
         onSuccess={fetchContributions}
       />
     </div>
