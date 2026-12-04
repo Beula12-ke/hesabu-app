@@ -7,7 +7,8 @@ export default function LandingPage() {
       {/* Navbar */}
       <nav className="flex justify-between items-center p-6 max-w-7xl mx-auto border-b border-gray-100">
         <img src="/hesabu-logo.png" alt="HESABU" className="h-16 object-contain" />
-        <div className="flex gap-4">
+        <div className="flex gap-4 items-center">
+          <Link to="/pricing" className="font-bold text-navy hover:text-royal transition hidden sm:block">Pricing</Link>
           <Link to="/login" className="px-6 py-2 rounded-lg font-bold text-navy hover:bg-gray-50 transition">Login</Link>
           <Link to="/login" className="px-6 py-2 rounded-lg font-bold bg-royal text-white hover:bg-blue-700 transition shadow-lg shadow-royal/30">Get Started</Link>
         </div>
@@ -28,6 +29,9 @@ export default function LandingPage() {
           <div className="flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
             <Link to="/login" className="px-8 py-4 rounded-xl font-bold bg-royal text-white hover:bg-blue-700 transition shadow-xl shadow-royal/30 flex items-center justify-center gap-2 text-lg">
               Start Free Today <ArrowRight size={20} />
+            </Link>
+            <Link to="/pricing" className="px-8 py-4 rounded-xl font-bold bg-white border-2 border-royal text-royal hover:bg-blue-50 transition flex items-center justify-center gap-2 text-lg">
+              View Pricing
             </Link>
           </div>
         </div>
