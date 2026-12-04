@@ -55,6 +55,21 @@ export default function Layout({ children }: { children: ReactNode }) {
       }
     };
     fetchUserData();
+
+    // Set up realtime listener for notifications
+    const channel = supabase
+      .channel('notifications')
+      .on('postgres_changes', 
+        { event: 'INSERT', schema: 'public', table: 'journal_entries' }, 
+        (payload) => {
+          setNotifications(prev => [payload.new, ...prev].slice(0, 5));
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, []);
 
   const handleLogout = async () => {

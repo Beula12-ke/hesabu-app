@@ -43,6 +43,9 @@ export default function Auth() {
         if (error) throw error;
         setMessage('Registration successful! You can now log in.');
         setIsLogin(true);
+        await supabase.functions.invoke('welcome-email', {
+          body: { email, fullName }
+        });
       }
     } catch (error: any) {
       setMessage(`Error: ${error.message}`);

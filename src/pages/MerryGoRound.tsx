@@ -112,9 +112,16 @@ export default function MerryGoRound() {
 
       {rounds.length === 0 ? (
         <div className="bg-white p-12 text-center rounded-2xl border border-gray-100">
-          <RefreshCw className="mx-auto text-gray-300 mb-4" size={48} />
-          <h3 className="text-xl font-bold text-navy mb-2">No Merry-Go-Rounds yet</h3>
-          <p className="text-gray-500">Create a group to start rotating savings.</p>
+          <div className="bg-blue-50 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
+            <RefreshCw className="text-royal" size={36} />
+          </div>
+          <h3 className="text-xl font-bold text-navy mb-2">No Merry-Go-Rounds Yet</h3>
+          <p className="text-gray-500 mb-6 max-w-md mx-auto">Create your first rotating savings group. Set the contribution amount, add members, and let HESABU handle the payout schedule automatically.</p>
+          {(userRole === 'owner' || userRole === 'treasurer') && (
+            <button onClick={() => setIsModalOpen(true)} className="bg-royal text-white px-6 py-3 rounded-lg font-bold hover:bg-blue-700 transition inline-flex items-center gap-2">
+              <Plus size={18} /> Create Your First Group
+            </button>
+          )}
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
