@@ -7,6 +7,7 @@ import {
   Users, Settings, LogOut, Bell, Search, RefreshCw, FileText, Calendar, Menu, X, LifeBuoy, CreditCard, ShieldCheck, User, Receipt, Megaphone
 } from 'lucide-react';
 import ChatWidget from './ChatWidget';
+import MobileNav from './MobileNav';
 
 export default function Layout({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
@@ -17,6 +18,18 @@ export default function Layout({ children }: { children: ReactNode }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const [notifications, setNotifications] = useState<any[]>([]);
+  const [startX, setStartX] = useState(0);
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    setStartX(e.touches[0].clientX);
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    const endX = e.changedTouches[0].clientX;
+    if (startX - endX > 50) {
+      setIsMobileMenuOpen(false);
+    }
+  };
 
   // NEW: Automatically close the mobile menu when the page changes
   useEffect(() => {
@@ -81,7 +94,10 @@ export default function Layout({ children }: { children: ReactNode }) {
     <div className="flex h-screen bg-gray-50 font-sans overflow-hidden">
       
       {/* SIDEBAR */}
-      <aside className={`
+      <aside 
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+        className={`
         fixed inset-y-0 left-0 z-50 w-64 bg-navy text-white flex flex-col transform transition-transform duration-300 ease-in-out
         ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'} 
         md:relative md:translate-x-0 print:hidden
@@ -229,12 +245,13 @@ export default function Layout({ children }: { children: ReactNode }) {
         </header>
 
         {/* PAGE CONTENT */}
-        <div className="flex-1 overflow-auto p-4 md:p-8">
+        <div className="flex-1 overflow-auto p-4 md:p-8 pb-24 md:pb-8">
           {children}
         </div>
 
       </main>
       <ChatWidget />
+      <MobileNav />
     </div>
   );
 }

@@ -21,3 +21,7 @@ body {
     border: none !important;
   }
 }
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}

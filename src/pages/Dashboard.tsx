@@ -12,87 +12,111 @@ export default function Dashboard() {
   const [recentTx, setRecentTx] = useState<any[]>([]);
   const [chartData, setChartData] = useState<any[]>([]);
 
-  useEffect(() => {
-    const fetchDashboardData = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return;
+  const [pullStart, setPullStart] = useState(0);
+  const [pullDistance, setPullDistance] = useState(0);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  const fetchDashboardData = async () => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+    
+    setUserName(user.user_metadata?.full_name || 'Member');
+
+    const { data: memberData } = await supabase.from('memberships').select('organization_id').eq('user_id', user.id).single();
+    if (!memberData) return;
+
+    // 1. Fetch User's Personal Balances
+    const { data: ledgerData } = await supabase
+      .from('ledger_lines')
+      .select(`
+        debit, credit,
+        accounts (code),
+        journal_entries!inner (status)
+      `)
+      .eq('member_id', user.id)
+      .eq('organization_id', memberData.organization_id)
+      .eq('journal_entries.status', 'posted');
+
+    if (ledgerData) {
+      let savings = 0;
+      let loans = 0;
       
-      setUserName(user.user_metadata?.full_name || 'Member');
-
-      const { data: memberData } = await supabase.from('memberships').select('organization_id').eq('user_id', user.id).single();
-      if (!memberData) return;
-
-      // 1. Fetch User's Personal Balances
-      const { data: ledgerData } = await supabase
-        .from('ledger_lines')
-        .select(`
-          debit, credit,
-          accounts (code),
-          journal_entries!inner (status)
-        `)
-        .eq('member_id', user.id)
-        .eq('organization_id', memberData.organization_id)
-        .eq('journal_entries.status', 'posted');
-
-      if (ledgerData) {
-        let savings = 0;
-        let loans = 0;
-        
-        ledgerData.forEach((line: any) => {
-          const accCode = line.accounts.code;
-          if (accCode === '2000') savings += (line.credit - line.debit);
-          else if (accCode === '1100') loans += (line.debit - line.credit);
-        });
-        
-        setBalances({ savings, loans });
-      }
-
-      // Fetch Group Balance
-      const { data: cashRes } = await supabase.rpc('get_group_cash', { p_org_id: memberData.organization_id });
-      setGroupCash(cashRes || 0);
-
-      // 2. Fetch Dynamic Chart Data (Monthly Contributions)
-      const { data: chartRes } = await supabase.rpc('get_member_monthly_contributions', {
-        p_org_id: memberData.organization_id,
-        p_member_id: user.id
+      ledgerData.forEach((line: any) => {
+        const accCode = line.accounts.code;
+        if (accCode === '2000') savings += (line.credit - line.debit);
+        else if (accCode === '1100') loans += (line.debit - line.credit);
       });
+      
+      setBalances({ savings, loans });
+    }
 
-      if (chartRes && chartRes.length > 0) {
-        setChartData(chartRes.map((row: any) => ({
-          name: row.month_label,
-          amount: row.total_amount
-        })));
-      } else {
-        // Fallback if no data yet
-        setChartData([{ name: 'No Data', amount: 0 }]);
-      }
+    // Fetch Group Balance
+    const { data: cashRes } = await supabase.rpc('get_group_cash', { p_org_id: memberData.organization_id });
+    setGroupCash(cashRes || 0);
 
-      // 3. Fetch Recent Transactions (Excluding cash line)
-      const { data: recent } = await supabase
-        .from('ledger_lines')
-        .select(`
-          debit, credit,
-          accounts!inner (code),
-          journal_entries!inner (date, description, status)
-        `)
-        .eq('member_id', user.id)
-        .eq('journal_entries.status', 'posted')
-        .neq('accounts.code', '1000') // Hide cash line
-        .order('created_at', { ascending: false })
-        .limit(4);
+    // 2. Fetch Dynamic Chart Data (Monthly Contributions)
+    const { data: chartRes } = await supabase.rpc('get_member_monthly_contributions', {
+      p_org_id: memberData.organization_id,
+      p_member_id: user.id
+    });
 
-      if (recent) {
-        setRecentTx(recent.map((r: any) => ({
-          date: new Date(r.journal_entries.date).toLocaleDateString(),
-          desc: r.journal_entries.description,
-          amount: r.credit > 0 ? r.credit : r.debit,
-          type: r.credit > 0 ? 'Credit' : 'Debit'
-        })));
-      }
+    if (chartRes && chartRes.length > 0) {
+      setChartData(chartRes.map((row: any) => ({
+        name: row.month_label,
+        amount: row.total_amount
+      })));
+    } else {
+      // Fallback if no data yet
+      setChartData([{ name: 'No Data', amount: 0 }]);
+    }
 
-      setLoading(false);
-    };
+    // 3. Fetch Recent Transactions (Excluding cash line)
+    const { data: recent } = await supabase
+      .from('ledger_lines')
+      .select(`
+        debit, credit,
+        accounts!inner (code),
+        journal_entries!inner (date, description, status)
+      `)
+      .eq('member_id', user.id)
+      .eq('journal_entries.status', 'posted')
+      .neq('accounts.code', '1000') // Hide cash line
+      .order('created_at', { ascending: false })
+      .limit(4);
 
+    if (recent) {
+      setRecentTx(recent.map((r: any) => ({
+        date: new Date(r.journal_entries.date).toLocaleDateString(),
+        desc: r.journal_entries.description,
+        amount: r.credit > 0 ? r.credit : r.debit,
+        type: r.credit > 0 ? 'Credit' : 'Debit'
+      })));
+    }
+
+    setLoading(false);
+  };
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    if (window.scrollY === 0) setPullStart(e.touches[0].clientY);
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (pullStart === 0) return;
+    const dist = e.touches[0].clientY - pullStart;
+    if (dist > 0 && dist < 150) setPullDistance(dist);
+  };
+
+  const handleTouchEnd = async () => {
+    if (pullDistance > 80) {
+      setIsRefreshing(true);
+      await fetchDashboardData();
+      setIsRefreshing(false);
+    }
+    setPullStart(0);
+    setPullDistance(0);
+  };
+
+  useEffect(() => {
     fetchDashboardData();
   }, []);
 
@@ -101,7 +125,17 @@ export default function Dashboard() {
   }
 
   return (
-    <div className="space-y-6">
+    <div 
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
+      className="space-y-6 relative"
+    >
+      {pullDistance > 0 && (
+        <div className="absolute top-0 left-0 right-0 flex justify-center items-center" style={{ height: pullDistance }}>
+          <div className={`w-8 h-8 border-4 border-royal border-t-transparent rounded-full ${isRefreshing ? 'animate-spin' : ''}`}></div>
+        </div>
+      )}
       <AnnouncementBanner />
       {/* Welcome Banner */}
       <div className="bg-gradient-to-r from-royal to-blue-600 rounded-2xl p-8 text-white flex justify-between items-center shadow-lg">
@@ -164,7 +198,6 @@ export default function Dashboard() {
             )}
           </div>
         </div>
-
       </div>
     </div>
   );
