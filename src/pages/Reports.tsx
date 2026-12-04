@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
-import { Download, Printer, FileText, BarChart3, Database } from 'lucide-react';
+import { Download, Printer, FileText, BarChart3, Database, FileSpreadsheet } from 'lucide-react';
+import ExportModal from '../components/ExportModal';
 
 export default function Reports() {
   const [activeTab, setActiveTab] = useState<'statement' | 'trial' | 'cashbook'>('statement');
   const [userRole, setUserRole] = useState('member');
+  const [isExportOpen, setIsExportOpen] = useState(false);
   
   // Member Statement State
   const [transactions, setTransactions] = useState<any[]>([]);
@@ -93,6 +95,9 @@ export default function Reports() {
           <p className="text-gray-500">Generate and download official financial records</p>
         </div>
         <div className="flex gap-3">
+          <button onClick={() => setIsExportOpen(true)} className="flex items-center gap-2 bg-white border border-gray-200 px-4 py-2 rounded-lg text-sm font-medium text-navy hover:bg-gray-50">
+            <FileSpreadsheet size={16} /> Export Data
+          </button>
           <button onClick={handlePrint} className="flex items-center gap-2 bg-white border border-gray-200 px-4 py-2 rounded-lg text-sm font-medium text-navy hover:bg-gray-50">
             <Printer size={16} /> Print / PDF
           </button>
@@ -236,6 +241,7 @@ export default function Reports() {
           <p>Powered by HESABU - Plan. Save. Grow Together.</p>
         </div>
       </div>
+      <ExportModal isOpen={isExportOpen} onClose={() => setIsExportOpen(false)} />
     </div>
   );
 }
