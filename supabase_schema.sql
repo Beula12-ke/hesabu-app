@@ -797,6 +797,23 @@ create policy "Org members can insert meetings"
   on meetings for insert
   with check (shares_organization_with(auth.uid(), organization_id));
 
+-- Add platform admin flag to profiles
+alter table profiles add column if not exists is_platform_admin boolean default false;
+
+-- Create admin org overview view
+create or replace view admin_org_overview as
+select 
+    o.id,
+    o.name,
+    o.type,
+    o.created_at,
+    coalesce(s.plan_name, 'Basic') as plan_name,
+    coalesce(s.price, 500) as price,
+    s.status as subscription_status,
+    (select count(*) from memberships m where m.organization_id = o.id and m.status = 'active') as member_count
+from organizations o
+left join subscriptions s on s.organization_id = o.id;
+
 -- Expenses table
 create table expenses (
   id uuid primary key default gen_random_uuid(),
