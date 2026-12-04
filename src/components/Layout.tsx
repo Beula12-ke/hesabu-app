@@ -6,6 +6,7 @@ import {
   LayoutDashboard, Wallet, PiggyBank, HandCoins, 
   Users, Settings, LogOut, Bell, Search, RefreshCw, FileText, Calendar, Menu, X, LifeBuoy, CreditCard, ShieldCheck, User, Receipt
 } from 'lucide-react';
+import ChatWidget from './ChatWidget';
 
 export default function Layout({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
@@ -215,6 +216,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         </div>
 
       </main>
+      <ChatWidget />
     </div>
   );
 }
