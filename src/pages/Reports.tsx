@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
-import { Download, Printer, FileText, BarChart3, Database, FileSpreadsheet } from 'lucide-react';
+import { Printer, FileText, BarChart3, Database, FileSpreadsheet } from 'lucide-react';
 import ExportModal from '../components/ExportModal';
 
 export default function Reports() {
@@ -33,7 +33,7 @@ export default function Reports() {
     if (!memberData) return;
     
     setUserRole(memberData.role);
-    // @ts-ignore
+    // @ts-expect-error
     setOrgName(memberData.organizations.name);
 
     // 1. Fetch Member Statement

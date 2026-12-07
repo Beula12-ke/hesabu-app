@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
-import { PiggyBank, Plus, Search, ArrowUpRight, ArrowDownRight, CheckCircle2 } from 'lucide-react';
+import { PiggyBank, Plus, Search, ArrowUpRight, CheckCircle2 } from 'lucide-react';
 import ContributionModal from '../components/ContributionModal';
 
 export default function Savings() {
