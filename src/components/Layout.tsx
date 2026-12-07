@@ -200,7 +200,7 @@ export default function Layout({ children }: { children: ReactNode }) {
             {/* Notifications */}
             <div className="relative">
               <button 
-                onClick={() => setIsNotifOpen(!isNotifOpen)} 
+                onClick={() => navigate('/notifications')} 
                 className="relative p-2 text-gray-500 hover:bg-gray-100 rounded-full transition"
               >
                 <Bell size={22} />

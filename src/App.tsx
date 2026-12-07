@@ -34,6 +34,7 @@ const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
 const Announcements = lazy(() => import('./pages/Announcements'));
 const Pricing = lazy(() => import('./pages/Pricing'));
 const Contact = lazy(() => import('./pages/Contact'));
+const Notifications = lazy(() => import('./pages/Notifications'));
 
 // Loading spinner shown while lazy chunks download
 function PageLoader() {
@@ -233,6 +234,7 @@ export default function App() {
           <Route path="/profile" element={<Layout><Profile /></Layout>} />
           <Route path="/members" element={<Layout><Members /></Layout>} />
           <Route path="/reports" element={<Layout><Reports /></Layout>} />
+          <Route path="/notifications" element={<Layout><Notifications /></Layout>} />
 
           {/* Admin-Only Routes */}
           <Route path="/treasurer" element={
