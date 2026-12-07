@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../lib/supabase';
 import { Save, Shield, Building, AlertCircle, CheckCircle2 } from 'lucide-react';
 
@@ -22,11 +22,7 @@ export default function Settings() {
   const [interestRate, setInterestRate] = useState(12);
   const [penalty, setPenalty] = useState(5);
 
-  useEffect(() => {
-    fetchSettings();
-  }, []);
-
-  const fetchSettings = async () => {
+  const fetchSettings = useCallback(async () => {
     const { data: { user } } = await supabase.auth.getUser();
     const { data: memberData } = await supabase.from('memberships').select('organization_id').eq('user_id', user?.id).single();
     if (!memberData) return;
@@ -48,7 +44,11 @@ export default function Settings() {
       setPenalty(data.late_penalty_percentage || 5);
     }
     setLoading(false);
-  };
+  }, []);
+
+  useEffect(() => {
+    fetchSettings();
+  }, [fetchSettings]);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();

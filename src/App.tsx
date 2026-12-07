@@ -7,6 +7,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/Layout';
 import LandingPage from './pages/LandingPage';
 import Auth from './pages/Auth';
+import NetworkStatus from './components/NetworkStatus';
 
 // Lazy loaded pages (Split into separate chunks)
 const Dashboard = lazy(() => import('./pages/Dashboard'));
@@ -137,6 +138,7 @@ export default function App() {
   if (!session) {
     return (
       <BrowserRouter>
+        <NetworkStatus />
         <Suspense fallback={<PageLoader />}>
           <Routes>
             <Route path="/" element={<LandingPage />} />
@@ -157,6 +159,7 @@ export default function App() {
   if (session && hasOrg === false) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
+        <NetworkStatus />
         <div className="w-full max-w-lg bg-white p-8 rounded-2xl shadow-xl">
           <div className="text-center mb-8">
             <h2 className="text-2xl font-bold text-navy">
@@ -214,6 +217,7 @@ export default function App() {
   // --- PROTECTED DASHBOARD ROUTES ---
   return (
     <BrowserRouter>
+      <NetworkStatus />
       <Suspense fallback={<PageLoader />}>
         <Routes>
           <Route path="/" element={<Navigate to="/dashboard" replace />} />

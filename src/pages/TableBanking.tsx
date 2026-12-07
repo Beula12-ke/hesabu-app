@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../lib/supabase';
 import { Calendar, Users, Landmark, Plus, CheckCircle2 } from 'lucide-react';
 
@@ -12,11 +12,7 @@ export default function TableBanking() {
   const [location, setLocation] = useState('');
   const [pooledAmount, setPooledAmount] = useState('');
 
-  useEffect(() => {
-    fetchMeetings();
-  }, []);
-
-  const fetchMeetings = async () => {
+  const fetchMeetings = useCallback(async () => {
     const { data: { user } } = await supabase.auth.getUser();
     const { data: memberData } = await supabase.from('memberships').select('organization_id').eq('user_id', user?.id).single();
     if (!memberData) return;
@@ -29,7 +25,11 @@ export default function TableBanking() {
       
     if (data) setMeetings(data);
     setLoading(false);
-  };
+  }, []);
+
+  useEffect(() => {
+    fetchMeetings();
+  }, [fetchMeetings]);
 
   const handleCreateMeeting = async (e: React.FormEvent) => {
     e.preventDefault();

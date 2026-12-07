@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../lib/supabase';
 import { Printer, FileText, BarChart3, Database, FileSpreadsheet } from 'lucide-react';
 import ExportModal from '../components/ExportModal';
@@ -18,11 +18,7 @@ export default function Reports() {
   const [cashbook, setCashbook] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    fetchData();
-  }, []);
-
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     setLoading(true);
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return;
@@ -80,7 +76,11 @@ export default function Reports() {
     }
     
     setLoading(false);
-  };
+  }, []);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
 
   const handlePrint = () => window.print();
 

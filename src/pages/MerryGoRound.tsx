@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../lib/supabase';
 import { Users, Plus, RefreshCw, CheckCircle2, Calendar } from 'lucide-react';
 
@@ -15,12 +15,7 @@ export default function MerryGoRound() {
   const [members, setMembers] = useState<any[]>([]);
   const [selectedMembers, setSelectedMembers] = useState<string[]>([]);
 
-  useEffect(() => {
-    fetchRounds();
-    fetchMembers();
-  }, []);
-
-  const fetchRounds = async () => {
+  const fetchRounds = useCallback(async () => {
     const { data: { user } } = await supabase.auth.getUser();
     const { data: memberData } = await supabase.from('memberships').select('organization_id, role').eq('user_id', user?.id).single();
     if (!memberData) return;
@@ -36,9 +31,9 @@ export default function MerryGoRound() {
       
     if (data) setRounds(data);
     setLoading(false);
-  };
+  }, []);
 
-  const fetchMembers = async () => {
+  const fetchMembers = useCallback(async () => {
     const { data: { user } } = await supabase.auth.getUser();
     const { data: memberData } = await supabase.from('memberships').select('organization_id').eq('user_id', user?.id).single();
     if (!memberData) return;
@@ -49,7 +44,12 @@ export default function MerryGoRound() {
       const { data: profiles } = await supabase.from('profiles').select('id, full_name').in('id', ids);
       if (profiles) setMembers(profiles);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    fetchRounds();
+    fetchMembers();
+  }, [fetchRounds, fetchMembers]);
 
   const handleCreateRound = async (e: React.FormEvent) => {
     e.preventDefault();
