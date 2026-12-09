@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabase';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { 
   LayoutDashboard, Wallet, PiggyBank, HandCoins, 
-  Users, Settings, LogOut, Bell, Search, RefreshCw, FileText, Calendar, Menu, X, LifeBuoy, CreditCard, ShieldCheck, User, Receipt, Megaphone, TrendingUp
+  Users, Settings, LogOut, Bell, Search, RefreshCw, FileText, Calendar, Menu, X, LifeBuoy, CreditCard, ShieldCheck, User, Receipt, Megaphone, TrendingUp, BarChart3
 } from 'lucide-react';
 import ChatWidget from './ChatWidget';
 import MobileNav from './MobileNav';
@@ -135,14 +135,15 @@ export default function Layout({ children }: { children: ReactNode }) {
           <NavItem to="/meetings" icon={<Calendar size={20} />} label="Meetings" />
 
           {/* ADMIN & GOVERNANCE ONLY */}
-          {(userRole === 'owner' || userRole === 'treasurer' || userRole === 'auditor') && (
-            <>
-              <div className="pt-4 pb-2 px-3 text-xs font-bold text-gray-400 uppercase tracking-wider">Governance</div>
-              <NavItem to="/members" icon={<Users size={20} />} label="Members" />
-              <NavItem to="/audit" icon={<ShieldCheck size={20} />} label="Audit Centre" />
-              <NavItem to="/billing" icon={<CreditCard size={20} />} label="Billing & Plans" />
-            </>
-          )}
+{(userRole === 'owner' || userRole === 'treasurer' || userRole === 'auditor') && (
+  <>
+    <div className="pt-4 pb-2 px-3 text-xs font-bold text-gray-400 uppercase tracking-wider">Governance</div>
+    <NavItem to="/members" icon={<Users size={20} />} label="Members" />
+    <NavItem to="/audit" icon={<ShieldCheck size={20} />} label="Audit Centre" />
+    <NavItem to="/billing" icon={<CreditCard size={20} />} label="Billing & Plans" />
+    <NavItem to="/health-report" icon={<BarChart3 size={20} />} label="Health Report" />
+  </>
+)}
           {(userRole === 'owner' || userRole === 'treasurer') && (
             <NavItem to="/announcements" icon={<Megaphone size={20} />} label="Announcements" />
           )}

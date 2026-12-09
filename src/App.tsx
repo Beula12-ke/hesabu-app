@@ -36,6 +36,7 @@ const Pricing = lazy(() => import('./pages/Pricing'));
 const Contact = lazy(() => import('./pages/Contact'));
 const Notifications = lazy(() => import('./pages/Notifications'));
 const Dividends = lazy(() => import('./pages/Dividends'));
+const HealthReport = lazy(() => import('./pages/HealthReport'));
 const TwoFactorSetup = lazy(() => import('./pages/TwoFactorSetup'));
 const TwoFactorVerify = lazy(() => import('./pages/TwoFactorVerify'));
 // Loading spinner shown while lazy chunks download
@@ -271,6 +272,9 @@ export default function App() {
 } />
 <Route path="/dividends" element={
   <Layout>{userRole === 'owner' ? <Dividends /> : <Navigate to="/dashboard" replace />}</Layout>
+} />
+<Route path="/health-report" element={
+  <Layout>{(userRole === 'owner' || userRole === 'treasurer' || userRole === 'auditor') ? <HealthReport /> : <Navigate to="/dashboard" replace />}</Layout>
 } />
 <Route path="/2fa-verify" element={<TwoFactorVerify />} />
 <Route path="/2fa-setup" element={<Layout><TwoFactorSetup /></Layout>} />
