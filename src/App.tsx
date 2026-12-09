@@ -35,7 +35,7 @@ const Announcements = lazy(() => import('./pages/Announcements'));
 const Pricing = lazy(() => import('./pages/Pricing'));
 const Contact = lazy(() => import('./pages/Contact'));
 const Notifications = lazy(() => import('./pages/Notifications'));
-
+const Dividends = lazy(() => import('./pages/Dividends'));
 // Loading spinner shown while lazy chunks download
 function PageLoader() {
   return (
@@ -255,9 +255,12 @@ export default function App() {
           <Route path="/announcements" element={
             <Layout>{(userRole === 'owner' || userRole === 'treasurer') ? <Announcements /> : <Navigate to="/dashboard" replace />}</Layout>
           } />
-          <Route path="/settings" element={
-            <Layout>{userRole === 'owner' ? <Settings /> : <Navigate to="/dashboard" replace />}</Layout>
-          } />
+<Route path="/settings" element={
+  <Layout>{userRole === 'owner' ? <Settings /> : <Navigate to="/dashboard" replace />}</Layout>
+} />
+<Route path="/dividends" element={
+  <Layout>{userRole === 'owner' ? <Dividends /> : <Navigate to="/dashboard" replace />}</Layout>
+} />
           
           {/* Super Admin Route */}
           <Route path="/admin" element={
