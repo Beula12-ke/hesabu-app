@@ -36,6 +36,8 @@ const Pricing = lazy(() => import('./pages/Pricing'));
 const Contact = lazy(() => import('./pages/Contact'));
 const Notifications = lazy(() => import('./pages/Notifications'));
 const Dividends = lazy(() => import('./pages/Dividends'));
+const TwoFactorSetup = lazy(() => import('./pages/TwoFactorSetup'));
+const TwoFactorVerify = lazy(() => import('./pages/TwoFactorVerify'));
 // Loading spinner shown while lazy chunks download
 function PageLoader() {
   return (
@@ -54,6 +56,7 @@ export default function App() {
   const [hasOrg, setHasOrg] = useState<boolean | null>(null);
   const [userRole, setUserRole] = useState('');
   const [isSuperAdmin, setIsSuperAdmin] = useState(false);
+  const [needs2FA, setNeeds2FA] = useState(false);
   
   const [orgName, setOrgName] = useState('');
   const [orgType, setOrgType] = useState('sacco');
@@ -95,8 +98,12 @@ export default function App() {
     // Check super admin
     const { data: { user } } = await supabase.auth.getUser();
     if (user) {
-      const { data: profile } = await supabase.from('profiles').select('is_platform_admin').eq('id', user.id).single();
+      const { data: profile } = await supabase.from('profiles').select('totp_enabled, is_platform_admin').eq('id', user.id).single();
       if (profile?.is_platform_admin) setIsSuperAdmin(true);
+      
+      if (profile?.totp_enabled && !sessionStorage.getItem('hesabu_2fa_verified')) {
+        setNeeds2FA(true);
+      }
     }
     setLoading(false);
   };
@@ -133,6 +140,10 @@ export default function App() {
 
   if (loading) {
     return <div className="min-h-screen flex items-center justify-center bg-navy text-white text-xl font-bold animate-pulse">Loading HESABU...</div>;
+  }
+
+  if (needs2FA) {
+    return <TwoFactorVerify />;
   }
 
   // --- PUBLIC ROUTES (Not Logged In) ---
@@ -261,6 +272,8 @@ export default function App() {
 <Route path="/dividends" element={
   <Layout>{userRole === 'owner' ? <Dividends /> : <Navigate to="/dashboard" replace />}</Layout>
 } />
+<Route path="/2fa-verify" element={<TwoFactorVerify />} />
+<Route path="/2fa-setup" element={<Layout><TwoFactorSetup /></Layout>} />
           
           {/* Super Admin Route */}
           <Route path="/admin" element={

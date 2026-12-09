@@ -142,11 +142,18 @@ export default function Profile() {
               </div>
               <p className="text-xs text-gray-500 mt-2">Password must be at least 6 characters long.</p>
             </div>
-            <button type="submit" disabled={savingPassword} className="w-full bg-teal text-white py-2.5 rounded-lg font-bold hover:bg-teal-700 transition flex items-center justify-center gap-2 mt-2">
-              <Lock size={18} /> {savingPassword ? 'Updating...' : 'Update Password'}
-            </button>
-          </form>
-        </div>
+              <button type="submit" disabled={savingPassword} className="w-full bg-teal text-white py-2.5 rounded-lg font-bold hover:bg-teal-700 transition flex items-center justify-center gap-2 mt-2">
+                <Lock size={18} /> {savingPassword ? 'Updating...' : 'Update Password'}
+              </button>
+            </form>
+              <div className="bg-teal-50 p-4 rounded-lg border border-teal-100 mt-4">
+                <p className="text-sm font-bold text-teal mb-1">Two-Factor Authentication</p>
+                <p className="text-xs text-gray-600 mb-2">Add an extra layer of security to your account.</p>
+                <a href="/2fa-setup" className="inline-block bg-teal text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-teal-700">
+                  Configure 2FA
+                </a>
+              </div>
+          </div>
 
       </div>
     </div>
